@@ -2,13 +2,15 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
-	</array>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Jiterka needs access to your microphone to record your voice during meetings.</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>Jiterka needs screen recording permission to capture other participants' audio from your meetings (Zoom, Google Meet, etc.). Combined with your microphone, this records complete meetings.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Jiterka uses speech recognition to transcribe your meeting recordings into text on this Mac.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>
