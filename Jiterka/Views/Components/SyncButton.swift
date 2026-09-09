@@ -150,7 +150,9 @@ struct SyncButton: View {
     }
 
     private func syncButtonTooltip() -> String {
-        if !JiteraBoostConfig.isConfigured {
+        if JiteraBoostConfig.localOnly {
+            return "Sync is off while everything runs on this Mac"
+        } else if !JiteraBoostConfig.isConfigured {
             return "JiteraBoost API key not configured"
         } else if recording.summary == nil || recording.transcript == nil {
             return "Summary and transcript required for sync"

@@ -11,6 +11,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var apiKey: String = JiteraBoostConfig.apiKey
     @State private var showApiKey: Bool = false
+    @AppStorage(JiteraBoostConfig.localOnlyKey) private var localOnly: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,6 +39,36 @@ struct SettingsView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Toggle(isOn: $localOnly) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "laptopcomputer")
+                                    .font(.system(size: 18))
+                                Text("Run everything on this Mac")
+                                    .font(.headline)
+                            }
+                        }
+                        .toggleStyle(.switch)
+
+                        Text("Transcription and summaries stay on this Mac using Apple Intelligence. No API key, no network, and no document sync to Jitera.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        if localOnly, let reason = LocalSummarizer.unavailableReason {
+                            HStack(spacing: 4) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .font(.system(size: 12))
+                                Text("Summaries will fail: \(reason)")
+                                    .font(.caption)
+                            }
+                            .foregroundStyle(.orange)
+                        }
+                    }
+                    .padding(20)
+                    .background(Color(NSColor.controlBackgroundColor))
+                    .cornerRadius(12)
+
                     VStack(alignment: .leading, spacing: 16) {
                         HStack(spacing: 8) {
                             Image("JiteraLogo")
@@ -129,11 +160,13 @@ struct SettingsView: View {
                     .padding(20)
                     .background(Color(NSColor.controlBackgroundColor))
                     .cornerRadius(12)
+                    .disabled(localOnly)
+                    .opacity(localOnly ? 0.4 : 1)
                 }
                 .padding(20)
             }
         }
-        .frame(width: 600, height: 400)
+        .frame(width: 600, height: 560)
     }
 
     private func saveApiKey() {

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import FoundationModels
 
 // MARK: - Common Models
 
@@ -53,7 +54,9 @@ struct CleanedLine: Codable {
 
 // MARK: - Summary Models
 
+@Generable
 struct MeetingSummary: Codable {
+    @Guide(description: "Brief overview of the meeting, 2-3 sentences")
     let overview: String
     let participants: [String]
     let keyPoints: [String]
@@ -63,10 +66,82 @@ struct MeetingSummary: Codable {
     let nextSteps: [String]
 }
 
+@Generable
 struct ActionItem: Codable {
+    @Guide(description: "Who the task was assigned to, if the transcript says")
     let speaker: String?
     let task: String
+    @Guide(description: "high, medium or low")
     let priority: String?
+}
+
+// MARK: - Summary Formatting
+
+extension MeetingSummary {
+    var markdown: String {
+        var md = "# Meeting Summary\n\n"
+
+        md += "## Overview\n\n"
+        md += overview + "\n\n"
+
+        if !participants.isEmpty {
+            md += "## Participants\n\n"
+            for participant in participants {
+                md += "- \(participant)\n"
+            }
+            md += "\n"
+        }
+
+        if !keyPoints.isEmpty {
+            md += "## Key Points\n\n"
+            for point in keyPoints {
+                md += "- \(point)\n"
+            }
+            md += "\n"
+        }
+
+        if !actionItems.isEmpty {
+            md += "## Action Items\n\n"
+            for item in actionItems {
+                var line = "- [ ] "
+                if let speaker = item.speaker {
+                    line += "**\(speaker)**: "
+                }
+                line += item.task
+                if let priority = item.priority {
+                    line += " _[\(priority)]_"
+                }
+                md += line + "\n"
+            }
+            md += "\n"
+        }
+
+        if !decisions.isEmpty {
+            md += "## Decisions Made\n\n"
+            for decision in decisions {
+                md += "- \(decision)\n"
+            }
+            md += "\n"
+        }
+
+        if !topics.isEmpty {
+            md += "## Topics Discussed\n\n"
+            for topic in topics {
+                md += "- \(topic)\n"
+            }
+            md += "\n"
+        }
+
+        if !nextSteps.isEmpty {
+            md += "## Next Steps\n\n"
+            for step in nextSteps {
+                md += "- \(step)\n"
+            }
+            md += "\n"
+        }
+
+        return md
+    }
 }
 
 // MARK: - Pyannote Diarization Models

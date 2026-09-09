@@ -12,19 +12,16 @@ import Combine
 class TranscriptProcessor: ObservableObject {
     private let transcriptionManager = TranscriptionManager()
     private let diarizationManager = DiarizationManager()
-    private var transcriptCleaner: JiteraTranscriptCleaner?
-    private var summarizer: JiteraSummarizer?
-    private var documentSync: JiteraDocumentSync?
+    private let localSummarizer = LocalSummarizer()
 
-    init() {
-        if JiteraBoostConfig.isConfigured {
-            transcriptCleaner = JiteraTranscriptCleaner(apiKey: JiteraBoostConfig.apiKey)
-            summarizer = JiteraSummarizer(apiKey: JiteraBoostConfig.apiKey)
-            documentSync = JiteraDocumentSync(apiKey: JiteraBoostConfig.apiKey)
-            print("✅ JiteraBoost services initialized")
-        } else {
-            print("⚠️ JiteraBoost API key not configured - AI features will be skipped")
-        }
+    private var transcriptCleaner: JiteraTranscriptCleaner? {
+        JiteraBoostConfig.isConfigured ? JiteraTranscriptCleaner(apiKey: JiteraBoostConfig.apiKey) : nil
+    }
+    private var summarizer: JiteraSummarizer? {
+        JiteraBoostConfig.isConfigured ? JiteraSummarizer(apiKey: JiteraBoostConfig.apiKey) : nil
+    }
+    private var documentSync: JiteraDocumentSync? {
+        JiteraBoostConfig.isConfigured ? JiteraDocumentSync(apiKey: JiteraBoostConfig.apiKey) : nil
     }
 
     @available(macOS 26.0, *)
@@ -72,14 +69,16 @@ class TranscriptProcessor: ObservableObject {
     }
 
     func generateSummary(for transcript: ProcessedTranscript) async throws -> String {
-        guard let summarizer = summarizer else {
-            throw TranscriptionError.processingFailed
+        if let summarizer {
+            do {
+                return try await summarizer.generateSummary(from: transcript).markdown
+            } catch {
+                print("⚠️ JiteraBoost summary failed, falling back on-device: \(error.localizedDescription)")
+            }
         }
 
         do {
-            let summary = try await summarizer.generateSummary(from: transcript)
-            let markdown = summarizer.formatSummaryAsMarkdown(summary)
-            return markdown
+            return try await localSummarizer.generateSummary(from: transcript).markdown
         } catch {
             print("❌ Failed to generate summary: \(error.localizedDescription)")
             throw error
