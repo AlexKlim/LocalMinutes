@@ -9,7 +9,7 @@ import Foundation
 
 @MainActor
 class JiteraBoostClient {
-    let apiURL = URL(string: "https://ai.jitera.app/v1/chat/completions")!
+    let apiURL = JiteraBoostConfig.chatCompletionsURL
     let apiKey: String
 
     init(apiKey: String) {

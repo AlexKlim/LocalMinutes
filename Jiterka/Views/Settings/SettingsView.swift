@@ -10,7 +10,13 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var apiKey: String = JiteraBoostConfig.apiKey
+    @State private var serverURL: String = JiteraBoostConfig.serverURL
     @State private var showApiKey: Bool = false
+
+    private var normalizedServerURL: String? { JiteraBoostConfig.normalizedServerURL(serverURL) }
+    private var hasChanges: Bool {
+        apiKey != JiteraBoostConfig.apiKey || normalizedServerURL != JiteraBoostConfig.serverURL
+    }
     @AppStorage(JiteraBoostConfig.localOnlyKey) private var localOnly: Bool = false
 
     var body: some View {
@@ -86,6 +92,32 @@ struct SettingsView: View {
                             .fixedSize(horizontal: false, vertical: true)
 
                         VStack(alignment: .leading, spacing: 8) {
+                            Text("Server URL")
+                                .font(.subheadline)
+                                .fontWeight(.medium)
+
+                            TextField(JiteraBoostConfig.defaultServerURL, text: $serverURL)
+                                .textFieldStyle(.plain)
+                                .padding(10)
+                                .background(Color(NSColor.textBackgroundColor))
+                                .cornerRadius(6)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
+                                )
+
+                            HStack(spacing: 4) {
+                                Image(systemName: normalizedServerURL == nil ? "exclamationmark.triangle.fill" : "info.circle.fill")
+                                    .font(.system(size: 12))
+                                Text(normalizedServerURL == nil
+                                     ? "Enter a valid http(s) URL"
+                                     : "Any OpenAI-compatible base URL. Requests go to <URL>/chat/completions. Leave empty for Jitera.")
+                                    .font(.caption)
+                            }
+                            .foregroundStyle(normalizedServerURL == nil ? .orange : .secondary)
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
                             Text("API Key")
                                 .font(.subheadline)
                                 .fontWeight(.medium)
@@ -147,11 +179,12 @@ struct SettingsView: View {
                                     .frame(width: 100)
                             }
                             .buttonStyle(.borderedProminent)
-                            .disabled(apiKey == JiteraBoostConfig.apiKey)
+                            .disabled(!hasChanges || normalizedServerURL == nil)
 
-                            if !apiKey.isEmpty && apiKey != JiteraBoostConfig.apiKey {
+                            if hasChanges {
                                 Button("Cancel") {
                                     apiKey = JiteraBoostConfig.apiKey
+                                    serverURL = JiteraBoostConfig.serverURL
                                 }
                                 .buttonStyle(.bordered)
                             }
@@ -170,7 +203,9 @@ struct SettingsView: View {
     }
 
     private func saveApiKey() {
+        guard let normalizedServerURL else { return }
         JiteraBoostConfig.apiKey = apiKey
+        JiteraBoostConfig.serverURL = normalizedServerURL
         dismiss()
     }
 }
