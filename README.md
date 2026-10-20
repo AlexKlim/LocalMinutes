@@ -1,4 +1,4 @@
-# Jiterka
+# LocalMinutes
 
 A macOS application that records a meeting and turns it into a document you
 can actually use: a transcript, with the speakers separated, cleaned up,
