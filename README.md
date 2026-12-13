@@ -57,6 +57,26 @@ Sends the summary and the transcript to the configured server as documents.
 It is optional, the app works fully without it, and it is turned off when
 everything runs on the Mac. Today it works with Jitera's document sync.
 
+## Who said what
+
+The microphone and the system audio are kept as separate tracks next to the
+mixed recording (`<name>_mic.m4a`, `<name>_system.m4a`). The microphone is
+you, so it needs no diarization. Only the system track, the other people on
+the call, is diarized. Without headphones the microphone also hears the
+speakers. Words heard on both tracks at the same moment are taken as the
+other side.
+
+Speakers are assigned per word, not per phrase, so a phrase where the speaker
+changes is split between them.
+
+Click a speaker's name in the transcript to rename them. The app keeps that
+voice on this Mac and labels it by name in later meetings. Renaming your own
+lines sets the name used for the microphone from then on. Renaming does not
+regenerate the summary.
+
+Recordings made before the tracks were kept separate still work: the whole
+mix is diarized, as before.
+
 ## Speaker diarization
 
 There are four interchangeable backends, selected in `DiarizationManager`:
@@ -81,7 +101,7 @@ Apple Silicon (MPS), CUDA or CPU.
 Requirements: macOS 26 or later, since transcription uses the current Speech
 framework, and Xcode.
 
-Open `Jiterka.xcodeproj` and run. Nothing else is needed for the default
+Open `LocalMinutes.xcodeproj` and run. Nothing else is needed for the default
 setup. Then pick one of the three options above in **Settings**.
 
 To use the local pyannote server instead:
