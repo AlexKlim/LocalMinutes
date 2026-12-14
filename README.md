@@ -77,6 +77,23 @@ regenerate the summary.
 Recordings made before the tracks were kept separate still work: the whole
 mix is diarized, as before.
 
+### Measuring it
+
+`scripts/der.py` gives the diarization error rate (DER) of the app's
+transcripts against your own labels:
+
+1. Open a recording in Audacity and mark who speaks when on a label track,
+   one label per turn, named after the person.
+2. Export the labels (File > Export > Export Labels) to a file named after
+   the recording: `Meeting_2026-12-14_10-00-00.txt` for
+   `Meeting_2026-12-14_10-00-00.m4a`.
+3. Run `uv run scripts/der.py labels/*.txt`.
+
+It reads the transcripts from the app's store, scores only the labelled span
+of each recording, and prints DER with its parts: missed speech, false alarm
+and confused speakers. Names do not have to match, the script pairs speakers
+up itself. A label file can cover only part of a meeting.
+
 ## Speaker diarization
 
 There are four interchangeable backends, selected in `DiarizationManager`:
